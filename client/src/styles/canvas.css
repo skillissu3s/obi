@@ -1026,6 +1026,85 @@ svg.cv-el {
     animation: none;
   }
 }
+.cv-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.cv-swatch {
+  width: 24px;
+  height: 24px;
+  /* a <button> brings its own padding, which squeezed the dot's box and pushed
+     it off-centre */
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.cv-swatch:hover {
+  background: var(--bg-hover);
+}
+.cv-swatch .cv-dot {
+  width: 16px;
+  height: 16px;
+}
+.cv-swatch.active {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+/* a row of choices is one segmented track, the chosen one lit on it */
+.cv-opts {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--bg-hover);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.cv-opts .cv-sbtn {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0 4px;
+  border-radius: 7px;
+}
+.cv-opts .cv-sbtn:hover {
+  background: var(--bg-active);
+}
+.cv-opts .cv-sbtn.active {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+/* previews of a line, a head or a path: drawn at their own size, not the
+   15px of an icon */
+.cv-sbtn .cv-glyph {
+  width: 24px;
+  height: 14px;
+  flex: none;
+  display: block;
+}
+.cv-range-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cv-range {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+.cv-range-value {
+  flex: none;
+  width: 34px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------- Standalone board ---------- */
 .board-view {
   flex: 1;

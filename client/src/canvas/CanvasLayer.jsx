@@ -84,7 +84,7 @@ function Overlay({ ctl, state, layout, zoom, peers }) {
         })}
       {single && isLinear(single) && single.type !== 'pen' && <PointHandles el={single} show={showHandles && !single.locked} />}
       {showHandles && <ArrowBuds el={budTarget} inv={inv} />}
-      {box && (showHandles || writing) && !ctl.gesture && <SelectionBar ctl={ctl} state={state} box={box} pad={pad} selected={selected} />}
+      {box && (showHandles || writing) && !ctl.gesture && <SelectionBar ctl={ctl} state={state} box={box} pad={pad} selected={selected} zoom={zoom} />}
       {state.marquee && <div className="cv-marquee" style={rectStyle(state.marquee)} />}
       {state.bindHint && <div className="cv-bind-hint" style={rectStyle(state.bindHint, 4 * inv)} />}
       {state.snapLines.map((l, i) => (
@@ -123,7 +123,7 @@ function ArrowBuds({ el, inv }) {
 // above): a short bar of what is changed most, and a ⋯ menu for the rest. It is
 // drawn in the canvas, so it follows the selection as the view pans and zooms,
 // and scaled against the zoom so it is the same size at any zoom.
-function SelectionBar({ ctl, state, box, pad, selected }) {
+function SelectionBar({ ctl, state, box, pad, selected, zoom }) {
   const ref = useRef(null)
   const [below, setBelow] = useState(false)
   const sel = selected.map(source)
@@ -131,16 +131,15 @@ function SelectionBar({ ctl, state, box, pad, selected }) {
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
-    // the canvas's own frame (a note scrolls in its pane; a board is its view)
+    // Above the selection unless that runs past the top of the canvas's frame (a note
+    // scrolls in its pane; a board is its view). Worked out from where the selection
+    // is, never from where the bar is now, so it can't flip back and forth.
     const frame = el.closest('.cm-scroller, .cv-viewport')?.getBoundingClientRect()
     const top = Math.max(frame?.top ?? 0, 0) + 8
-    const r = el.getBoundingClientRect()
-    if (!below && r.top < top) setBelow(true)
-    else if (below) {
-      // back above once there is room for it there
-      const room = r.top - (box.h + pad * 2) * (r.height / (el.offsetHeight || 1)) - r.height - 40
-      if (room > top) setBelow(false)
-    }
+    const origin = el.parentElement.getBoundingClientRect() // the overlay sits at the world's origin
+    const selTop = origin.top + (box.y - pad) * zoom
+    const want = selTop - 14 - el.offsetHeight < top
+    if (want !== below) setBelow(want)
   })
   return (
     <div

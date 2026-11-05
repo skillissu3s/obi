@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   MousePointer2, Hand, Square, Circle, Diamond, MoveUpRight, Minus, Pencil, Highlighter, Type, Heading, StickyNote, ImagePlus, Link2,
-  Frame, Eraser, Pointer, Lock, LockOpen, ChevronsDown,
+  SquareDashed, Eraser, Pointer, Lock, LockOpen, ChevronsDown,
 } from 'lucide-react'
 import { useController } from './CanvasLayer.jsx'
 import { QuickBar, styleSubjects, keepFocus } from './QuickBar.jsx'
@@ -25,7 +25,7 @@ export const TOOLS = [
   'sep',
   { id: 'image', key: 'I', label: 'Image', icon: ImagePlus },
   { id: 'note', key: 'K', label: 'Link a note or web page', icon: Link2 },
-  { id: 'frame', key: 'F', label: 'Frame — group things on the canvas', icon: Frame },
+  { id: 'frame', key: 'F', label: 'Frame — group things on the canvas', icon: SquareDashed },
   { id: 'eraser', key: 'E', label: 'Eraser', icon: Eraser },
   { id: 'laser', key: 'X', label: 'Laser pointer', icon: Pointer },
 ]
