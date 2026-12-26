@@ -12,6 +12,7 @@ import { notifyUser } from './hub.js'
 import * as git from './git.js'
 import { MAX_UPLOAD_MB } from './config.js'
 import { cloudStatus } from './cloudsync.js'
+import { updateRegistry } from './registry.js'
 import { extname, isNote, basename, dirname, safeName, joinPath } from '../shared/paths.js'
 import { isBoardPath, isLayerPath, notePathForLayer, parseBoard, BoardParseError } from '../shared/board.js'
 import { scanDir } from './fsutil.js'
@@ -169,6 +170,7 @@ wsRouter.patch('/:id', access('owner'), async (req, res) => {
     if (token) run('UPDATE workspaces SET github_token = ?, sync_error = NULL WHERE id = ?', encrypt(token), w.id)
   }
   run('UPDATE workspaces SET updated_at = ? WHERE id = ?', now(), w.id)
+  updateRegistry() // (desktop: its name, or where its daily notes go)
   const rt = peekRuntime(w.id)
   if (rt) {
     rt.reloadRow()
@@ -194,6 +196,7 @@ wsRouter.delete('/:id', access('owner'), async (req, res) => {
   const members = all('SELECT user_id FROM members WHERE workspace_id = ?', w.id)
   await disposeRuntime(w.id, { removeFiles: true })
   run('DELETE FROM workspaces WHERE id = ?', w.id)
+  if (w.dir) updateRegistry({ forget: w.dir })
   for (const m of members) notifyUser(m.user_id, { t: 'workspaces' })
   res.json({ ok: true })
 })

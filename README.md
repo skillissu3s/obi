@@ -311,6 +311,14 @@ npm run desktop          # build the client and open the app
 npm run desktop:build    # installer for this OS in release/ (Windows .exe, macOS .dmg, Linux AppImage/.deb)
 ```
 
+**AI agents.** A vault is plain files, so an agent such as Claude Code or Codex
+can work in it directly. [`skills/obi/SKILL.md`](skills/obi/SKILL.md) teaches it
+how: copy the `skills/obi` folder to `~/.claude/skills/` (Claude Code) or
+`~/.agents/skills/` (Codex and others). The app lists its vaults in
+`~/.obi/vaults.json`, which is where the skill looks them up. Agents can edit
+notes, tasks and project boards, but not whiteboards. A change to the note,
+task or board format belongs in the skill too.
+
 The app keeps its database (vault list, cloud sign-ins, sync state) in the
 per-user app data folder; `OBI_DATA_DIR` overrides it. `OBI_CLOUD_URL` pre-fills
 the server address on the sign-in screen. For development,

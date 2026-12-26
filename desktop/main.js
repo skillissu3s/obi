@@ -5,6 +5,7 @@
 // one local user and loads the app. Notes live in vault folders the user picks;
 // syncing them with an Obi cloud account or GitHub is optional.
 import { app, BrowserWindow, dialog, ipcMain, shell, session, nativeTheme } from 'electron'
+import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { setupUpdates } from './updates.js'
@@ -144,6 +145,8 @@ app.whenReady().then(async () => {
   process.env.OBI_DESKTOP = '1'
   process.env.NODE_ENV = 'production'
   process.env.DATA_DIR = process.env.OBI_DATA_DIR || path.join(app.getPath('userData'), 'data')
+  // where AI agents look up the vaults (server/registry.js); a scratch data folder keeps out of it
+  if (!process.env.OBI_DATA_DIR) process.env.OBI_REGISTRY ||= path.join(os.homedir(), '.obi', 'vaults.json')
   process.env.HOST = '127.0.0.1'
   // A steady port matters: the page's own storage (open tabs, panel widths,
   // the last workspace) belongs to the origin, so a new port every launch

@@ -16,6 +16,7 @@ import { notifyUser } from './hub.js'
 import { SESSION_DAYS } from './config.js'
 import { isSyncPath } from './syncfiles.js'
 import * as git from './git.js'
+import { updateRegistry } from './registry.js'
 import {
   cloudFetch, normalizeCloudUrl, deviceName, accountRow, startCloudSync, stopCloudSync, engineFor, nudgeAll, startAllCloudSync,
 } from './cloudsync.js'
@@ -47,6 +48,7 @@ export async function desktopSessionToken({ replace = true } = {}) {
 
 export async function startDesktop() {
   await localUser()
+  updateRegistry()
   for (const w of all('SELECT id FROM workspaces WHERE dir IS NOT NULL')) watchVault(w.id)
   await startAllCloudSync()
 }
@@ -181,6 +183,7 @@ async function createVault(userId, { dir, name, icon = '', settings = {} }) {
     run('INSERT INTO members (workspace_id, user_id, role, added_at) VALUES (?,?,?,?)', id, userId, 'owner', t)
   })
   watchVault(id)
+  updateRegistry()
   refreshClients(userId)
   return one('SELECT * FROM workspaces WHERE id = ?', id)
 }
@@ -220,6 +223,7 @@ desktopRouter.delete('/vaults/:id', async (req, res) => {
   unwatchVault(w.id)
   await disposeRuntime(w.id)
   run('DELETE FROM workspaces WHERE id = ?', w.id)
+  updateRegistry({ forget: w.dir })
   refreshClients(req.user.id)
   res.json({ ok: true })
 })
